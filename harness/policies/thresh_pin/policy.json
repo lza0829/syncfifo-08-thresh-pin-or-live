@@ -1,0 +1,23 @@
+{
+  "name": "thresh_pin",
+  "title": "钉锁（pin）",
+  "authority": "pin",
+  "default": false,
+  "description": "只认上电或复位当时生效的那一版阈值；侧口后续怎么跳，将满灯都不许跟，直到下次复位。",
+  "compile_macro": "THRESH_POLICY_PIN",
+  "compile_flags": ["-DTHRESH_POLICY_PIN"],
+  "runner": "scripts/run_thresh.sh pin",
+  "pack_runner": "harness/policies/thresh_pin/run.sh",
+  "canonical_trace": {
+    "old_gear": 12,
+    "new_gear": 14,
+    "park_level": 13,
+    "mid_ticks": 8,
+    "mid_af_vector": "11111111",
+    "mid_lamp": "亮（权威仍是复位捕获的旧阈 12，13 >= 12）"
+  },
+  "artifacts": {
+    "log": "data/runs/thresh_pin.log",
+    "vcd": "data/runs/thresh_pin.vcd"
+  }
+}

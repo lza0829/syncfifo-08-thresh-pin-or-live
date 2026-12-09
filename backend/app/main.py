@@ -29,6 +29,8 @@ def ui_only(payload: dict) -> dict:
     }
     if payload.get("table") is not None:
         out["table"] = payload["table"]
+    if payload.get("tables") is not None:
+        out["tables"] = payload["tables"]
     if payload.get("report"):
         out["report"] = payload["report"]
     if "ok" in payload:
@@ -72,6 +74,16 @@ def api_flags():
 @app.get("/api/levels")
 def api_levels():
     return ui_only(suite.level_view())
+
+
+@app.get("/api/thresh")
+def api_thresh():
+    return ui_only(suite.thresh_view())
+
+
+@app.post("/api/thresh/run")
+def api_thresh_run():
+    return ui_only(suite.run_thresh_suite())
 
 
 @app.post("/api/synth")

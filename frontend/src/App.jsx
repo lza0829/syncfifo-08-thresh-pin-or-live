@@ -17,10 +17,43 @@ const NAV = [
   ["/scoreboard", "读写对拍"],
   ["/flags", "满空灯位"],
   ["/levels", "水位刻度"],
+  ["/thresh", "改阈权威"],
   ["/synth", "综合体检"],
   ["/suite", "合取总评"],
   ["/contrast", "对照说明"],
 ];
+
+function Cell({ value }) {
+  if (value === "过") return <span className="badge ok">过</span>;
+  if (value === "否") return <span className="badge bad">否</span>;
+  return <>{value}</>;
+}
+
+function DataTable({ table }) {
+  if (!table?.headers) return null;
+  return (
+    <table>
+      <thead>
+        <tr>
+          {table.headers.map((h, i) => (
+            <th key={i}>{h}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {(table.rows || []).map((row, i) => (
+          <tr key={i}>
+            {row.map((cell, j) => (
+              <td key={j}>
+                <Cell value={cell} />
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
 
 function Board({ title, data, err, busy, onRefresh, extra }) {
   return (
@@ -48,26 +81,13 @@ function Board({ title, data, err, busy, onRefresh, extra }) {
         </ul>
       )}
       {data?.report && <div className="report">{data.report}</div>}
-      {data?.table?.headers && (
-        <table>
-          <thead>
-            <tr>
-              {data.table.headers.map((h) => (
-                <th key={h}>{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {(data.table.rows || []).map((row, i) => (
-              <tr key={i}>
-                {row.map((cell, j) => (
-                  <td key={j}>{cell}</td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
+      <DataTable table={data?.table} />
+      {(data?.tables || []).map((t, i) => (
+        <div className="subtable" key={i}>
+          {t.title && <h3>{t.title}</h3>}
+          <DataTable table={t} />
+        </div>
+      ))}
     </section>
   );
 }
@@ -130,6 +150,38 @@ function FlagsPage() {
 function LevelsPage() {
   const { data, err, busy, load } = useUi("/api/levels");
   return <Board title="水位刻度" data={data} err={err} busy={busy} onRefresh={load} />;
+}
+
+function ThreshPage() {
+  const { data, err, busy, load } = useUi("/api/thresh");
+  const [running, setRunning] = useState(false);
+  const [runErr, setRunErr] = useState("");
+  const runBoth = useCallback(async () => {
+    setRunning(true);
+    setRunErr("");
+    try {
+      await api("/api/thresh/run", { method: "POST" });
+      await load();
+    } catch (e) {
+      setRunErr(String(e.message || e));
+    } finally {
+      setRunning(false);
+    }
+  }, [load]);
+  return (
+    <Board
+      title="改阈权威"
+      data={data}
+      err={err || runErr}
+      busy={busy || running}
+      onRefresh={load}
+      extra={
+        <button type="button" disabled={busy || running} onClick={runBoth}>
+          {running ? "双档重跑中…" : "重跑双档轨迹"}
+        </button>
+      }
+    />
+  );
 }
 
 function SynthPage() {
@@ -209,6 +261,7 @@ export default function App() {
         <Route path="/scoreboard" element={<ScorePage />} />
         <Route path="/flags" element={<FlagsPage />} />
         <Route path="/levels" element={<LevelsPage />} />
+        <Route path="/thresh" element={<ThreshPage />} />
         <Route path="/synth" element={<SynthPage />} />
         <Route path="/suite" element={<SuitePage />} />
         <Route path="/contrast" element={<ContrastPage />} />

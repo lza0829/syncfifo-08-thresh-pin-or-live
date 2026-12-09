@@ -18,3 +18,9 @@ vvp "$OUT/tb_level_marks.vvp" | tee "$OUT/marks.log"
 grep -q "MARKS_PASS" "$OUT/marks.log"
 
 echo "SIM_SUITE_PASS" | tee -a "$OUT/sim.log"
+
+# Runtime almost-full side-port authority trajectory: run the same
+# 12->14 / park-at-13 trace under BOTH live and pin policies and gate the
+# complementary middle segment, queue-B isolation and edge marks.
+sh "$ROOT/scripts/run_thresh_both.sh"
+echo "THRESH_TRAJECTORY_PASS live+pin swap" | tee -a "$OUT/sim.log"

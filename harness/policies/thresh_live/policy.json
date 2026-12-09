@@ -1,0 +1,23 @@
+{
+  "name": "thresh_live",
+  "title": "直播（live）",
+  "authority": "live",
+  "default": true,
+  "description": "侧口改到另一档后，从下一拍起将满灯亮灭必须跟新阈值，不钉上电/复位那一版旧阈。",
+  "compile_macro": null,
+  "compile_flags": [],
+  "runner": "scripts/run_thresh.sh live",
+  "pack_runner": "harness/policies/thresh_live/run.sh",
+  "canonical_trace": {
+    "old_gear": 12,
+    "new_gear": 14,
+    "park_level": 13,
+    "mid_ticks": 8,
+    "mid_af_vector": "00000000",
+    "mid_lamp": "灭（13 < 新阈 14）"
+  },
+  "artifacts": {
+    "log": "data/runs/thresh_live.log",
+    "vcd": "data/runs/thresh_live.vcd"
+  }
+}

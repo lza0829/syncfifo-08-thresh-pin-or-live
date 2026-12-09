@@ -19,6 +19,11 @@ module tb_sync_fifo;
     wire                 almost_full;
     wire                 almost_empty;
     wire [ADDR_W:0]      level;
+    // Fixed side-port gear for all six scenarios: the original AF_LVL rule.
+    localparam [ADDR_W:0] AF_GEAR = AF_LVL[ADDR_W:0];
+    wire [ADDR_W:0]      af_authority;
+    wire [ADDR_W:0]      af_lock;
+    wire                 af_edge;
 
     integer i;
     integer errors;
@@ -47,7 +52,11 @@ module tb_sync_fifo;
         .empty(empty),
         .almost_full(almost_full),
         .almost_empty(almost_empty),
-        .level(level)
+        .level(level),
+        .af_thresh(AF_GEAR),
+        .af_authority(af_authority),
+        .af_lock(af_lock),
+        .af_edge(af_edge)
     );
 
     initial clk = 1'b0;
